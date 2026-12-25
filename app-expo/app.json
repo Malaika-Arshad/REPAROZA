@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "REPAROZA",
+    "slug": "reparoza-mobile-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#F7F9FD"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#EEF3FF"
+      },
+      "package": "com.reparoza.mobileapp"
+    }
+  }
+}

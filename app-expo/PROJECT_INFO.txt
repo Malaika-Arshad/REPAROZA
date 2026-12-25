@@ -1,0 +1,1 @@
+Companion app created from the supplied REPAROZA.zip website files. The mobile app uses the same phone model catalogue, service names, indicative price ranges, availability flags, and booking journey.
