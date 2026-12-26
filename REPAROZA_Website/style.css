@@ -578,3 +578,5 @@ header .menu-toggle{flex:0 0 auto}
   header .logo{font-size:clamp(18px,6vw,22px);gap:8px}
   header .logo-mark{flex:0 0 40px}
 }
+
+.chosen-phone{display:flex;align-items:center;gap:28px;flex-wrap:wrap;padding:22px;border:2px solid #3159b7;border-radius:16px;background:#f5f7fe}.chosen-phone img{width:150px;height:170px;object-fit:contain}.chosen-phone small,.chosen-phone strong,.chosen-phone span,.chosen-phone a{display:block}.chosen-phone strong{font-size:28px}.chosen-phone a{margin-top:12px;font-weight:700;color:#3159b7}

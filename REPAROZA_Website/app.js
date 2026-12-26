@@ -134,6 +134,19 @@
     $('brandSelect').innerHTML += brands.map(b=>`<option>${safe(b)}</option>`).join('');
     const brandSelect=$('brandSelect'), modelSearch=$('modelSearchBooking'), modelGrid=$('bookingModels');
     let selectedKey='';
+    function showChosenPhone(phone) {
+      const card=[...modelGrid.querySelectorAll('.model-card')].find(c=>c.dataset.key===String(phone.key));
+      const picture=card&&card.querySelector('img');
+      const box=document.createElement('div'); box.className='chosen-phone';
+      if(picture){const img=document.createElement('img');img.src=picture.getAttribute('src');img.alt=phone.brand+' '+phone.name;box.appendChild(img);}
+      const text=document.createElement('div');
+      text.innerHTML=`<small>SELECTED PHONE</small><strong>${safe(phone.name)}</strong><span>${safe(phone.brand)}</span><a href="phones.html">Change phone</a>`;
+      box.appendChild(text);
+      brandSelect.closest('.form-grid').classList.add('hidden');
+      const choice=document.querySelector('.phone-choice'); choice.classList.add('hidden');
+      choice.before(box); $('bookingNextStep').classList.add('hidden');
+      const intro=document.querySelector('.page-hero p'); if(intro) intro.textContent='Your phone is selected. Fill in the repair details below.';
+    }
     function renderModels() {
       const brand=brandSelect.value, term=(modelSearch.value||'').toLowerCase();
       const list=models.filter(m=>(!brand||m.brand===brand)&&(m.name+' '+m.brand).toLowerCase().includes(term));
@@ -150,7 +163,7 @@
     renderModels();
     if(params.get('model')) {
       const found=models.find(m=>m.name.toLowerCase()===params.get('model').toLowerCase() && (!params.get('brand')||m.brand===params.get('brand')));
-      if(found && found.available!==false){selectedKey=found.key;$('selectedModel').value=found.brand+' '+found.name;$('selectedLabel').textContent='Selected phone: '+found.brand+' '+found.name+' ✓ Your repair form is unlocked below — scroll down to continue.';$('bookingDetails').classList.remove('hidden');$('bookingNextStep').classList.remove('hidden');$('bookingDetails').querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=false);renderModels();}else if(found){$('bookingError').textContent=found.brand+' '+found.name+' is not available for booking right now. Please choose another model.';$('bookingError').classList.remove('hidden');}
+      if(found && found.available!==false){selectedKey=found.key;$('selectedModel').value=found.brand+' '+found.name;$('selectedLabel').textContent='Selected phone: '+found.brand+' '+found.name+' ✓ Your repair form is unlocked below — scroll down to continue.';$('bookingDetails').classList.remove('hidden');$('bookingNextStep').classList.remove('hidden');$('bookingDetails').querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=false);renderModels();showChosenPhone(found);}else if(found){$('bookingError').textContent=found.brand+' '+found.name+' is not available for booking right now. Please choose another model.';$('bookingError').classList.remove('hidden');}
     }
     if(params.get('service')) $('serviceSelect').value=params.get('service').replaceAll('%20',' ');
     const updateEstimate=()=>{const info=estimateFor($('serviceSelect').value);if($('estimatePrice'))$('estimatePrice').textContent=info.price;if($('estimateTime'))$('estimateTime').textContent=info.time;};
@@ -178,7 +191,7 @@
   }
 
   // Gmail validation and clear, live password requirements for demo accounts.
-  const validGmail = email => /^(?=.*[0-9])[a-z0-9._%+-]+@gmail\.com$/i.test(email);
+  const validGmail = email => /^[a-z0-9._%+-]+@gmail\.com$/i.test(email);
   const passwordChecks = pass => ({
     length: pass.length >= 8,
     upper: /[A-Z]/.test(pass),
@@ -206,7 +219,7 @@
     e.preventDefault();
     const name=$('registerName').value.trim(), email=$('registerEmail').value.trim().toLowerCase(), phone=$('registerPhone').value.trim(), pass=$('registerPassword').value;
     const error=$('registerError'); error.classList.add('hidden');
-    if (!validGmail(email)) { error.textContent='Please enter a valid Gmail address ending in @gmail.com and containing at least one number before @.'; error.classList.remove('hidden'); $('registerEmail').focus(); return; }
+    if (!validGmail(email)) { error.textContent='Please enter a valid Gmail address ending in @gmail.com.'; error.classList.remove('hidden'); $('registerEmail').focus(); return; }
     if (!/^03[0-9]{9}$/.test(phone)) { error.textContent='Please enter an 11-digit mobile number starting with 03.'; error.classList.remove('hidden'); return; }
     if (!strongPassword(pass)) { error.textContent='Your password must meet all five requirements shown below.'; error.classList.remove('hidden'); $('registerPassword').focus(); return; }
     let accounts=get('reparozaAccounts')||[];
@@ -227,7 +240,7 @@
   if ($('resetSubmit')) $('resetSubmit').addEventListener('click', () => {
     const email=$('resetEmail').value.trim().toLowerCase(), fresh=$('resetPassword').value, error=$('resetError');
     error.classList.add('hidden');
-    if (!validGmail(email)) { error.textContent='Enter a valid Gmail address ending in @gmail.com and containing at least one number before @.'; error.classList.remove('hidden'); return; }
+    if (!validGmail(email)) { error.textContent='Enter a valid Gmail address ending in @gmail.com.'; error.classList.remove('hidden'); return; }
     if (!strongPassword(fresh)) { error.textContent='Please meet all five password requirements before continuing.'; error.classList.remove('hidden'); return; }
     const accounts=get('reparozaAccounts')||[], acc=accounts.find(x=>x.email===email);
     if (!acc) { error.textContent='No Reparoza account was found for this Gmail address in this browser. Create an account first if you have not registered here.'; error.classList.remove('hidden'); return; }
@@ -237,7 +250,7 @@
 
   if ($('loginForm')) $('loginForm').addEventListener('submit', e => {
     e.preventDefault(); const email=$('loginEmail').value.trim().toLowerCase(), pass=$('loginPassword').value, error=$('loginError'); error.classList.add('hidden');
-    if (!validGmail(email)) { error.textContent='Please enter a valid Gmail address ending in @gmail.com and containing at least one number before @.'; error.classList.remove('hidden'); $('loginEmail').focus(); return; }
+    if (!validGmail(email)) { error.textContent='Please enter a valid Gmail address ending in @gmail.com.'; error.classList.remove('hidden'); $('loginEmail').focus(); return; }
     if (!pass) { error.textContent='Please enter your password.'; error.classList.remove('hidden'); $('loginPassword').focus(); return; }
     const accounts=get('reparozaAccounts')||[], acc=accounts.find(a=>a.email===email);
     if (!acc) { error.textContent='No account found. Please create an account first.'; error.classList.remove('hidden'); $('loginEmail').focus(); return; }
